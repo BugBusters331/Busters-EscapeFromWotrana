@@ -8,23 +8,36 @@ ShipInspection::ShipInspection() {
 	cells = 0;
 	sparks = 0;
 	pipes = 0;
+	shipRepaired = false;
 }
 
 void ShipInspection::inspectShip(int speed) {
 	dialogue first;
 
-	first.printSlow("Scanning ship for damage...", speed);
+	first.printSlow("Scanning ship for any damage...", speed);
 
-	cout << "************************" << endl;
-	cout << "	SHIP DAMAGE REPORT" << endl;
-	cout << "************************" << endl;
-	cout << " ENGINE STATUS: DAMAGED" << endl;
-	cout << "************************" << endl;
+	cout << "****************************" << endl;
+	cout << "	SHIP INSPECTION REPORT	" << endl;
+	cout << "****************************" << endl;
+
+	if (shipRepaired) {
+		cout << "   ENGINE STATUS: REPAIRED   " << endl;
+	}
+	else {
+		cout << "   ENGINE STATUS: DAMAGED   " << endl;
+	}
+
+	cout << "****************************" << endl;
 
 	cout << "Required Repair Materials:" << endl;
-	cout << "Cell: " << cells << "/4" << endl;
-	cout << "Spark: " << sparks << "/3 "<< endl;
-	cout << "Pipe: " << pipes << "/2" << endl;
+	cout << "Cell: " << cells << "/4";
+	cout << (cells >= 4 ? " - COLLECTED" : " - MISSING") << endl;
+
+	cout << "Spark: " << sparks << "/3";
+	cout << (sparks >= 3 ? " - COLLECTED" : " - MISSING") << endl;
+
+	cout << "Pipe: " << pipes << "/2";
+	cout << (pipes >= 2 ? " - COLLECTED" : " - MISSING") << endl;
 
 }
 
@@ -34,6 +47,8 @@ void ShipInspection::updateMaterials(int newCells, int newSparks, int newPipes) 
 	cells = newCells;
 	sparks = newSparks;
 	pipes = newPipes;
+
+	checkAutomaticRepair();
 }
 
 void ShipInspection::inspectExterior(int speed) {
