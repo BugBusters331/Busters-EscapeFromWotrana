@@ -15,11 +15,15 @@ public:
 	void inspectShip(int speed);
 	void updateMaterials(int newCells, int newSparks, int newPipes);
 
-	void updateFromPLayer(const Player& player);
+	void inspectExterior(int speed);
+
+
+	void updateFromPlayer(const Player& player);
 
 	bool hasAllMaterials() const;
 	bool isShipRepaired() const;
 
 	void checkAutomaticRepair();
+
 };
 

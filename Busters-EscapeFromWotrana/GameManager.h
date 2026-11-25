@@ -11,7 +11,7 @@ private:
     Player player;
     StoryManager storyManager;
     LocationManager locationManager;
-    ShipInspection inspection;
+    ShipInspection shipInspection;
     MainMenu menu;
     Chunks currentChunk;
     bool isRunning;

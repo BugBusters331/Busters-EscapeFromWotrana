@@ -29,6 +29,7 @@ void ShipInspection::inspectShip(int speed) {
 
 	cout << "****************************" << endl;
 
+
 	cout << "Required Repair Materials:" << endl;
 	cout << "Cell: " << cells << "/4";
 	cout << (cells >= 4 ? " - COLLECTED" : " - MISSING") << endl;
@@ -41,15 +42,41 @@ void ShipInspection::inspectShip(int speed) {
 
 }
 
-
-//Will be able to update collected repair materials when connected to inventory system
 void ShipInspection::updateMaterials(int newCells, int newSparks, int newPipes) {
 	cells = newCells;
 	sparks = newSparks;
 	pipes = newPipes;
 
 	checkAutomaticRepair();
+
+	//will update collected repair materials
 }
+
+void ShipInspection::updateFromPlayer(const Player& player) {
+	cells = player.hasDefeatedNpc1() ? 4 : 0;
+	sparks = player.hasDefeatedNpc2() ? 3 : 0;
+	pipes = player.hasDefeatedNpc3() ? 2 : 0;
+
+	checkAutomaticRepair();
+}
+
+bool ShipInspection::hasAllMaterials() const {
+	return cells >= 4 && sparks >= 3 && pipes >= 2;
+}
+
+bool ShipInspection::isShipRepaired() const {
+	return shipRepaired;
+}
+
+void ShipInspection::checkAutomaticRepair() {
+	if (hasAllMaterials() && !shipRepaired) {
+		shipRepaired = true;
+
+		cout << "All repair materials collected!" << endl;
+		cout << "Your spaceship has been automatically repaired." << endl;
+	}
+}
+
 
 void ShipInspection::inspectExterior(int speed) {
 	dialogue first;
@@ -61,7 +88,7 @@ void ShipInspection::inspectExterior(int speed) {
 	cout << "*********************************" << endl;
 	cout << "     ANTENNA STATUS: DAMAGED" << endl;
 	cout << "       WING STATUS: DAMAGED" << endl;
-	cout << "      GLASS STATUS: DAMAGED" << endl;
+	cout << "      DOOR STATUS: DAMAGED" << endl;
 	cout << "*********************************" << endl;
 
 	cout << "Required Repair Materials:" << endl;

@@ -44,6 +44,10 @@ void GameManager::startGame() {
 }
 
 void GameManager::updateGame() {
+
+    shipInspection.updateFromPlayer(player);
+
+
     string command;
     cout << "\nWhat will you do? ";
     getline(cin, command);
@@ -62,7 +66,7 @@ void GameManager::updateGame() {
     }
     else if (command == "inspect exterior") {
         if (locationManager.getNameOfLocation() == "Crash Site") {
-            inspection.inspectExterior(3);
+            shipInspection.inspectExterior(3);
         }
         else {
             cout << "You cannot inspect the spaceship's exterior from this location." << endl;
@@ -70,7 +74,7 @@ void GameManager::updateGame() {
     }
     else if (command == "inspect interior"){
         if (locationManager.getNameOfLocation() == "Ship") {
-            inspection.inspectShip(3);
+            shipInspection.inspectShip(3);
         }
         else {
             cout << "You must be inside the ship to inspect its interior." << endl;
