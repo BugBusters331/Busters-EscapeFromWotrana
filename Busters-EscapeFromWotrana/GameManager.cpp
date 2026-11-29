@@ -46,6 +46,7 @@ void GameManager::startGame() {
 void GameManager::updateGame() {
 
     shipInspection.updateFromPlayer(player);
+    shipInspection.updateExteriorFromPlayer(player);
 
 
     string command;
