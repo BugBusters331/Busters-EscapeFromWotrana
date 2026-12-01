@@ -8,12 +8,10 @@
 
 using namespace std;
 
-
 // GAME MANAGER
 
 GameManager::GameManager()
     : storyManager(player), isRunning(true) {}
-
 
 // START GAME
 
@@ -81,7 +79,6 @@ void GameManager::startGame() {
         updateGame();
     }
 }
-
 
 // UPDATE GAME
 
@@ -175,7 +172,6 @@ void GameManager::updateGame() {
     }
 }
 
-
 // HANDLE NPC ENCOUNTERS
 
 void GameManager::handleEncounter() {
@@ -197,11 +193,56 @@ void GameManager::handleEncounter() {
         return;
     }
 
-    // Update ship repair materials after an encounter
+    // Update ship materials after an encounter
     shipInspection.updateFromPlayer(player);
     shipInspection.updateExteriorFromPlayer(player);
-}
 
+    // Notify the player when all required parts have been collected
+    if (player.hasDefeatedAllNpcs() &&
+        shipInspection.isFullyRepaired() &&
+        !player.hasDefeatedFinalBoss()) {
+
+        if (location != "Crash Site") {
+
+            cout << "\nAll required ship parts have been collected.\n";
+            cout << "Return to the Crash Site to escape Wotrana.\n";
+        }
+    }
+
+    // FINAL BATTLE REQUIREMENTS
+
+    if (location == "Crash Site" &&
+        player.hasDefeatedAllNpcs() &&
+        shipInspection.isFullyRepaired() &&
+        !player.hasDefeatedFinalBoss()) {
+
+        cout << "\nYour spaceship is fully repaired.\n";
+
+        // Prepare the player for the final battle
+        player.setPlayerHealth(100);
+
+        // Start final encounter
+        bool won = npc.finalBattle(player);
+
+        if (!won) {
+
+            if (!cin) {
+                stopGame();
+                return;
+            }
+
+            gameOver();
+            return;
+        }
+
+        // The player has successfully escaped Wotrana
+        if (player.hasDefeatedFinalBoss()) {
+
+            stopGame();
+            return;
+        }
+    }
+}
 
 // GAME OVER
 
@@ -215,7 +256,6 @@ void GameManager::gameOver() {
 
     stopGame();
 }
-
 
 // STOP GAME
 
