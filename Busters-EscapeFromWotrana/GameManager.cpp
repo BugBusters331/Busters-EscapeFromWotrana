@@ -1,4 +1,6 @@
+
 #include "GameManager.h"
+#include "PlayerInput.h"
 #include <iostream>
 #include <string>
 #include <limits>
@@ -6,88 +8,218 @@
 
 using namespace std;
 
-GameManager::GameManager() : storyManager(player), isRunning(true) {}
+
+// GAME MANAGER
+
+GameManager::GameManager()
+    : storyManager(player), isRunning(true) {}
+
+
+// START GAME
 
 void GameManager::startGame() {
+
     bool gameStarted = false;
+
     while (isRunning && !gameStarted) {
+
         menu.displayMenu();
+
         int choice = menu.getuserChoice();
+
         if (!cin) {
-            if (cin.eof()) { stopGame(); return; }
+
+            if (cin.eof()) {
+                stopGame();
+                return;
+            }
+
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
             cout << "Invalid choice. Enter 1, 2, or 3.\n";
+
             continue;
         }
+
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
         if (choice == 1) {
             gameStarted = true;
-        } else if (choice == 2) {
+        }
+        else if (choice == 2) {
+
             menu.displayUserManual();
-            string input;
-            getline(cin, input); // Enter returns to menu
-            if (!cin) { stopGame(); return; }
-        } else if (choice == 3) {
+            PlayerInput::readLine();
+        }
+        else if (choice == 3) {
+
             stopGame();
             return;
-        } else {
+        }
+        else {
             cout << "Invalid choice. Enter 1, 2, or 3.\n";
         }
     }
-    if (!gameStarted) return;
 
+    if (!gameStarted) {
+        return;
+    }
+
+    // Start existing opening story
     storyManager.startStory();
+
+    if (player.getPlayerHealth() <= 0) {
+        gameOver();
+        return;
+    }
+
     locationManager.displayCurrentLocation(true);
     locationManager.displayAvailableLocations();
-    while (isRunning) updateGame();
+
+    while (isRunning) {
+        updateGame();
+    }
 }
+
+
+// UPDATE GAME
 
 void GameManager::updateGame() {
 
+    // Update collected ship repair materials
     shipInspection.updateFromPlayer(player);
     shipInspection.updateExteriorFromPlayer(player);
 
-
     string command;
+
     cout << "\nWhat will you do? ";
-    getline(cin, command);
-    if (!cin) { stopGame(); return; }
 
-    for (char& c : command)
-        c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
+    command = PlayerInput::readLine();
 
+    // Convert input to lowercase
+    for (char& c : command) {
+
+        c = static_cast<char>(
+            tolower(static_cast<unsigned char>(c))
+        );
+    }
+
+    // Move between locations
     if (command.rfind("goto ", 0) == 0) {
+
+        int previousLocation =
+            locationManager.getCurrentLocationIndex();
+
         locationManager.goToLocation(command.substr(5));
-    } else if (command == "look") {
+
+        // Only trigger an encounter if movement was successful
+        if (previousLocation !=
+            locationManager.getCurrentLocationIndex()) {
+
+            handleEncounter();
+        }
+    }
+
+    // Display current location
+    else if (command == "look") {
+
         locationManager.displayCurrentLocation(true);
     }
+
+    // Display available locations
     else if (command == "locations") {
+
         locationManager.displayAvailableLocations();
     }
+
+    // Inspect ship exterior
     else if (command == "inspect exterior") {
+
         if (locationManager.getNameOfLocation() == "Crash Site") {
+
             shipInspection.inspectExterior(3);
         }
         else {
-            cout << "You cannot inspect the spaceship's exterior from this location." << endl;
+
+            cout << "You cannot inspect the spaceship's "
+                 << "exterior from this location.\n";
         }
     }
-    else if (command == "inspect interior"){
+
+    // Inspect ship interior
+    else if (command == "inspect interior") {
+
         if (locationManager.getNameOfLocation() == "Ship") {
+
             shipInspection.inspectShip(3);
         }
         else {
-            cout << "You must be inside the ship to inspect its interior." << endl;
+
+            cout << "You must be inside the ship "
+                 << "to inspect its interior.\n";
         }
-    } else if (command == "quit") {
+    }
+
+    // Exit game
+    else if (command == "quit") {
+
         stopGame();
-    } else {
-        cout << "Invalid command. Use goto [location], look, locations, inspect interior, inspect exterior, or quit.\n";
+    }
+
+    else {
+
+        cout << "Invalid command. Use goto [location], "
+             << "look, locations, inspect interior, "
+             << "inspect exterior, or quit.\n";
     }
 }
 
-void GameManager::stopGame() { isRunning = false; }
 
-// drawGame(), attemptMove(), changeChunk() are still only declarations.
+// HANDLE NPC ENCOUNTERS
 
+void GameManager::handleEncounter() {
+
+    string location = locationManager.getNameOfLocation();
+
+    // Start encounter for the current location
+    bool survived = npc.encounter(location, player);
+
+    // Stop the game if the player loses
+    if (!survived) {
+
+        if (!cin) {
+            stopGame();
+            return;
+        }
+
+        gameOver();
+        return;
+    }
+
+    // Update ship repair materials after an encounter
+    shipInspection.updateFromPlayer(player);
+    shipInspection.updateExteriorFromPlayer(player);
+}
+
+
+// GAME OVER
+
+void GameManager::gameOver() {
+
+    cout << "\n====================================\n";
+    cout << "              GAME OVER\n";
+    cout << "====================================\n";
+
+    cout << "You failed to escape Wotrana.\n";
+
+    stopGame();
+}
+
+
+// STOP GAME
+
+void GameManager::stopGame() {
+
+    isRunning = false;
+}
