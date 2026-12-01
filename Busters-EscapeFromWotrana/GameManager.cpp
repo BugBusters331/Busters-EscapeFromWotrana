@@ -1,4 +1,3 @@
-
 #include "GameManager.h"
 #include "PlayerInput.h"
 #include <iostream>
@@ -75,6 +74,9 @@ void GameManager::startGame() {
     locationManager.displayCurrentLocation(true);
     locationManager.displayAvailableLocations();
 
+    cout << "\nYou can return to your ship and use the rest "
+         << "command to recover your health.\n";
+
     while (isRunning) {
         updateGame();
     }
@@ -110,7 +112,6 @@ void GameManager::updateGame() {
 
         locationManager.goToLocation(command.substr(5));
 
-        // Only trigger an encounter if movement was successful
         if (previousLocation !=
             locationManager.getCurrentLocationIndex()) {
 
@@ -158,6 +159,41 @@ void GameManager::updateGame() {
         }
     }
 
+    // Recover player health inside the ship
+    else if (command == "rest") {
+
+        if (locationManager.getNameOfLocation() == "Ship") {
+
+            if (player.getPlayerHealth() >= 100) {
+
+                cout << "\nYour health is already full.\n";
+            }
+            else {
+
+                int previousHealth = player.getPlayerHealth();
+
+                player.setPlayerHealth(100);
+
+                cout << "\nYou take some time to rest "
+                     << "inside your spaceship.\n";
+
+                cout << "Health restored: "
+                     << 100 - previousHealth << " HP\n";
+
+                cout << "Current Health: "
+                     << player.getPlayerHealth()
+                     << "/100 HP\n";
+            }
+        }
+        else {
+
+            cout << "\nYou cannot safely rest here.\n";
+
+            cout << "Return to your ship to recover "
+                 << "your health.\n";
+        }
+    }
+
     // Exit game
     else if (command == "quit") {
 
@@ -168,7 +204,7 @@ void GameManager::updateGame() {
 
         cout << "Invalid command. Use goto [location], "
              << "look, locations, inspect interior, "
-             << "inspect exterior, or quit.\n";
+             << "inspect exterior, rest, or quit.\n";
     }
 }
 
@@ -178,7 +214,6 @@ void GameManager::handleEncounter() {
 
     string location = locationManager.getNameOfLocation();
 
-    // Start encounter for the current location
     bool survived = npc.encounter(location, player);
 
     // Stop the game if the player loses
@@ -197,7 +232,13 @@ void GameManager::handleEncounter() {
     shipInspection.updateFromPlayer(player);
     shipInspection.updateExteriorFromPlayer(player);
 
-    // Notify the player when all required parts have been collected
+    // Remind the player about health recovery
+    if (location == "Ship") {
+
+        cout << "\nUse the rest command to recover your health.\n";
+    }
+
+    // Notify player when all required parts are collected
     if (player.hasDefeatedAllNpcs() &&
         shipInspection.isFullyRepaired() &&
         !player.hasDefeatedFinalBoss()) {
@@ -221,7 +262,6 @@ void GameManager::handleEncounter() {
         // Prepare the player for the final battle
         player.setPlayerHealth(100);
 
-        // Start final encounter
         bool won = npc.finalBattle(player);
 
         if (!won) {
@@ -235,7 +275,6 @@ void GameManager::handleEncounter() {
             return;
         }
 
-        // The player has successfully escaped Wotrana
         if (player.hasDefeatedFinalBoss()) {
 
             stopGame();
