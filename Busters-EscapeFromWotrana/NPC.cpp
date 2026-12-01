@@ -11,7 +11,6 @@ static void continueStory() {
     PlayerInput::readLine();
 }
 
-
 // LOCATION ENCOUNTERS
 
 bool NPC::encounter(const string& location, Player& player) {
@@ -34,7 +33,6 @@ bool NPC::encounter(const string& location, Player& player) {
 
     return true;
 }
-
 
 // FOREST GOBLIN
 
@@ -83,7 +81,6 @@ bool NPC::forestGoblin(Player& player) {
     return true;
 }
 
-
 // SANDY SNAIL
 
 bool NPC::sandySnail(Player& player) {
@@ -130,7 +127,6 @@ bool NPC::sandySnail(Player& player) {
 
     return true;
 }
-
 
 // SPARKLING BAT
 
@@ -221,6 +217,105 @@ bool NPC::doubleHeadedLizard(Player& player) {
     cout << "You collect the wings and prepare to return to your ship.\n";
 
     cout << "\nREWARD: Ship Wings\n";
+
+    continueStory();
+
+    return true;
+}
+
+// FINAL BATTLE - LYRE
+
+bool NPC::finalBattle(Player& player) {
+
+    // Check that all required enemies have been defeated
+    if (!player.hasDefeatedAllNpcs()) {
+        return false;
+    }
+
+    // Prevent the final battle from happening again
+    if (player.hasDefeatedFinalBoss()) {
+        return true;
+    }
+
+    cout << "\nYou now have everything you need to escape Wotrana!\n";
+
+    cout << "You quickly do all the repairs on your ship, "
+         << "and prepare to take off.\n";
+
+    cout << "But right before you start up the engine, "
+         << "a familiar face ambushes you to ruin your day once more.\n\n";
+
+    cout << "Lyre: Aww, leaving so soon?\n";
+
+    cout << "You: Lyre?! What are you doing here?!\n";
+
+    cout << "Lyre: I should be asking you the same thing! "
+         << "You totally should be dead right now! "
+         << "...Well, I guess since you made it, "
+         << "why don't you come join me and hunt for some crystals?\n";
+
+    cout << "You: Absolutely not. I've had enough of this Wotrana place, "
+         << "I'm going home. And besides, why should I believe "
+         << "you're not secretly trying to kill me again?\n";
+
+    cout << "Lyre holds a knife behind his back awkwardly.\n";
+
+    cout << "Lyre: Uh, well yknow... I'm past all that now. "
+         << "I... uhh... ah forget about it.\n";
+
+    cout << "Lyre swings his knife at you violently, "
+         << "you just barely dodge.\n";
+
+    cout << "To the surprise of literally no one, "
+         << "Lyre hasn't changed a bit.\n";
+
+    cout << "Last time you both made it out of that fight, "
+         << "but this time neither of you is pulling any punches, "
+         << "it's a fight to the death!\n";
+
+    continueStory();
+
+    // Final boss stats
+    Enemy lyre("Lyre", 100, 12, 15);
+
+    bool won = battle.startBattle(player, lyre);
+
+    if (!won) {
+        return false;
+    }
+
+    player.markFinalBossDefeated();
+
+    // Final victory dialogue
+    cout << "\nLyre stumbles to the ground, "
+         << "and struggles to utter his last words.\n";
+
+    cout << "Lyre: I guess you're not so pathetic after all... sike!\n";
+
+    cout << "Lyre slashes his knife at you one last time, "
+         << "but misses and then coughs up blood and dies.\n";
+
+    cout << "You almost feel a little bit bad, "
+         << "reminiscing on the missions you went on with Lyre "
+         << "before he betrayed you.\n";
+
+    cout << "But then you remember he's actually a total prick "
+         << "and completely deserves this.\n";
+
+    cout << "You throw Lyre's body out of the ship and then take flight.\n";
+
+    cout << "Finally, after many harrowing challenges, you did it.\n";
+
+    cout << "You successfully managed to...\n";
+
+    continueStory();
+
+    cout << "\n============================================\n";
+    cout << "           ESCAPE FROM WOTRANA!\n";
+    cout << "============================================\n";
+    cout << "\n          Bug Busters Studios\n";
+    cout << "           Thanks for playing!\n";
+    cout << "\n============================================\n";
 
     continueStory();
 
