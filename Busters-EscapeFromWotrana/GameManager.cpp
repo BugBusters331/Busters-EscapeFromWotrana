@@ -7,6 +7,99 @@
 
 using namespace std;
 
+// DISPLAY AVAILABLE COMMANDS
+
+static void displayCommands() {
+
+    cout << "\n========== AVAILABLE COMMANDS ==========\n";
+
+    cout << "goto [location]  - Travel to another location\n";
+    cout << "look             - Inspect your current location\n";
+    cout << "locations        - View available destinations\n";
+    cout << "inspect interior - Inspect the inside of the ship\n";
+    cout << "inspect exterior - Inspect the outside of the ship\n";
+    cout << "rest             - Recover health inside the ship\n";
+    cout << "status           - View your current player stats\n";
+    cout << "inventory        - View collected ship parts\n";
+    cout << "help             - Display available commands\n";
+    cout << "quit             - Exit the game\n";
+
+    cout << "========================================\n";
+}
+
+// DISPLAY REPAIR MATERIAL
+
+static void displayMaterial(
+    const string& name,
+    int required,
+    bool collected
+) {
+
+    cout << name << ": "
+         << (collected ? required : 0)
+         << "/" << required;
+
+    if (collected) {
+        cout << " - COLLECTED\n";
+    }
+    else {
+        cout << " - MISSING\n";
+    }
+}
+
+// DISPLAY PLAYER INVENTORY
+
+static void displayInventory(const Player& player) {
+
+    cout << "\n========== INVENTORY ==========\n";
+
+    cout << "\nINTERIOR REPAIR MATERIALS\n";
+
+    displayMaterial(
+        "Cells", 4, player.hasDefeatedNpc1()
+    );
+
+    displayMaterial(
+        "Sparks", 3, player.hasDefeatedNpc2()
+    );
+
+    displayMaterial(
+        "Pipes", 2, player.hasDefeatedNpc3()
+    );
+
+    cout << "\nEXTERIOR REPAIR MATERIALS\n";
+
+    displayMaterial(
+        "Copper Wires", 2, player.hasDefeatedNpc1()
+    );
+
+    displayMaterial(
+        "Metal Scraps", 4, player.hasDefeatedNpc2()
+    );
+
+    displayMaterial(
+        "Screws", 3, player.hasDefeatedNpc3()
+    );
+
+    displayMaterial(
+        "Wings", 2, player.hasDefeatedNpc4()
+    );
+
+    cout << "\nEQUIPMENT\n";
+
+    if (player.hasDefeatedNpc3()) {
+
+        cout << "Sandy Snail Shell - EQUIPPED\n";
+        cout << "Armor Bonus: +3\n";
+    }
+    else {
+
+        cout << "Standard Armor - EQUIPPED\n";
+    }
+
+    cout << "================================\n";
+}
+
 // GAME MANAGER
 
 GameManager::GameManager()
@@ -77,6 +170,8 @@ void GameManager::startGame() {
     cout << "\nYou can return to your ship and use the rest "
          << "command to recover your health.\n";
 
+    cout << "Type help to view all available commands.\n";
+
     while (isRunning) {
         updateGame();
     }
@@ -104,6 +199,13 @@ void GameManager::updateGame() {
         );
     }
 
+    // Handle empty input
+    if (command.empty()) {
+
+        cout << "Enter a command or type help.\n";
+        return;
+    }
+
     // Move between locations
     if (command.rfind("goto ", 0) == 0) {
 
@@ -117,6 +219,14 @@ void GameManager::updateGame() {
 
             handleEncounter();
         }
+    }
+
+    // Handle missing location
+    else if (command == "goto") {
+
+        cout << "Enter a destination using goto [location].\n";
+
+        locationManager.displayAvailableLocations();
     }
 
     // Display current location
@@ -194,6 +304,61 @@ void GameManager::updateGame() {
         }
     }
 
+    // Display player status
+    else if (command == "status") {
+
+        cout << "\n========== PLAYER STATUS ==========\n";
+
+        cout << "Name: "
+             << player.getPlayerName() << endl;
+
+        cout << "Health: "
+             << player.getPlayerHealth()
+             << "/100 HP\n";
+
+        cout << "Attack: "
+             << player.getPlayerDamage() << endl;
+
+        cout << "Armor: "
+             << player.getPlayerArmor() << endl;
+
+        cout << "Location: "
+             << locationManager.getNameOfLocation() << endl;
+
+        int enemiesDefeated =
+            static_cast<int>(player.hasDefeatedNpc1()) +
+            static_cast<int>(player.hasDefeatedNpc2()) +
+            static_cast<int>(player.hasDefeatedNpc3()) +
+            static_cast<int>(player.hasDefeatedNpc4());
+
+        cout << "Enemies Defeated: "
+             << enemiesDefeated << "/4\n";
+
+        cout << "Ship Interior: "
+             << (shipInspection.isShipRepaired()
+                 ? "REPAIRED" : "DAMAGED")
+             << endl;
+
+        cout << "Ship Exterior: "
+             << (shipInspection.isExteriorRepaired()
+                 ? "REPAIRED" : "DAMAGED")
+             << endl;
+
+        cout << "===================================\n";
+    }
+
+    // Display player inventory
+    else if (command == "inventory") {
+
+        displayInventory(player);
+    }
+
+    // Display available commands
+    else if (command == "help") {
+
+        displayCommands();
+    }
+
     // Exit game
     else if (command == "quit") {
 
@@ -202,9 +367,8 @@ void GameManager::updateGame() {
 
     else {
 
-        cout << "Invalid command. Use goto [location], "
-             << "look, locations, inspect interior, "
-             << "inspect exterior, rest, or quit.\n";
+        cout << "Invalid command. Type help to view "
+             << "all available commands.\n";
     }
 }
 
