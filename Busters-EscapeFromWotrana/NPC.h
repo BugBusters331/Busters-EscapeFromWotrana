@@ -15,4 +15,5 @@ private:
 
 public:
     bool encounter(const std::string& location, Player& player);
+    bool finalBattle(Player& player);
 };
