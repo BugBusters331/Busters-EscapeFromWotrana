@@ -1,4 +1,3 @@
-
 #include "NPC.h"
 #include "PlayerInput.h"
 #include <iostream>
@@ -58,7 +57,6 @@ bool NPC::forestGoblin(Player& player) {
 
     continueStory();
 
-    // Enemy name, health, armor, damage
     Enemy goblin("Forest Goblin", 20, 5, 5);
 
     bool won = battle.startBattle(player, goblin);
@@ -111,7 +109,15 @@ bool NPC::sandySnail(Player& player) {
         return false;
     }
 
-    player.markNpc3Defeated();
+    // Apply armor reward only once
+    if (!player.hasDefeatedNpc3()) {
+
+        player.setPlayerArmor(
+            player.getPlayerArmor() + 3
+        );
+
+        player.markNpc3Defeated();
+    }
 
     cout << "\nThe snail lets out a cry and drops the pipes.\n";
 
@@ -121,7 +127,14 @@ bool NPC::sandySnail(Player& player) {
 
     cout << "Could be used for some good armor.\n";
 
+    cout << "You equip the snail's shell to improve your armor.\n";
+
     cout << "\nREWARD: Ship Pipes\n";
+    cout << "REWARD: Sandy Snail Shell\n";
+    cout << "ARMOR INCREASED BY 3\n";
+
+    cout << "Current Armor: "
+         << player.getPlayerArmor() << endl;
 
     continueStory();
 
@@ -227,12 +240,10 @@ bool NPC::doubleHeadedLizard(Player& player) {
 
 bool NPC::finalBattle(Player& player) {
 
-    // Check that all required enemies have been defeated
     if (!player.hasDefeatedAllNpcs()) {
         return false;
     }
 
-    // Prevent the final battle from happening again
     if (player.hasDefeatedFinalBoss()) {
         return true;
     }
@@ -275,7 +286,6 @@ bool NPC::finalBattle(Player& player) {
 
     continueStory();
 
-    // Final boss stats
     Enemy lyre("Lyre", 100, 12, 15);
 
     bool won = battle.startBattle(player, lyre);
@@ -286,7 +296,6 @@ bool NPC::finalBattle(Player& player) {
 
     player.markFinalBossDefeated();
 
-    // Final victory dialogue
     cout << "\nLyre stumbles to the ground, "
          << "and struggles to utter his last words.\n";
 
