@@ -36,6 +36,7 @@ private:
     Player* player;
     Enemy* enemy;
     bool battleActive;
+    bool playerDefending;
 
 public:
     BattleManager();
@@ -49,4 +50,6 @@ public:
     int rollD20();
     int playerAttack();
     int enemyAttack();
+
+    void playerDefend();
 };
