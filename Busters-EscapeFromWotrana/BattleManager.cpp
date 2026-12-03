@@ -1,4 +1,3 @@
-
 #include "BattleManager.h"
 #include "PlayerInput.h"
 #include <iostream>
@@ -9,9 +8,22 @@
 
 using namespace std;
 
+namespace {
+    bool demoMode = false;
+}
+
+void BattleManager::setDemoMode(bool enabled) {
+    demoMode = enabled;
+}
+
 // CONSOLE DISPLAY HELPERS
 
 void clearBattleScreen() {
+    if (demoMode) {
+        cout << "\n\n";
+        return;
+    }
+
 #ifdef _WIN32
     system("cls");
 #else
@@ -107,7 +119,7 @@ int BattleManager::playerAttack() {
 
     playerDefending = false;
 
-    int roll = rollD20();
+    int roll = demoMode ? 20 : rollD20();
     int enemyAC = enemy->getEnemyArmor();
     int damage = 0;
 
@@ -115,6 +127,7 @@ int BattleManager::playerAttack() {
     cout << "D20 Roll: " << roll << endl;
 
     // Natural 1 always misses
+
     if (roll == 1) {
 
         cout << "Critical failure! You missed!\n";
@@ -124,11 +137,13 @@ int BattleManager::playerAttack() {
     }
 
     // Check if attack hits
+
     if (roll >= enemyAC || roll == 20) {
 
         damage = player->getPlayerDamage();
 
         // Critical hit
+
         if (roll == 20) {
 
             damage *= 2;
@@ -192,10 +207,11 @@ int BattleManager::enemyAttack() {
     }
 
     // Defense only lasts for one enemy turn
+
     bool defending = playerDefending;
     playerDefending = false;
 
-    int roll = rollD20();
+    int roll = demoMode ? 10 : rollD20();
     int playerAC = player->getPlayerArmor();
     int damage = 0;
 
@@ -208,6 +224,7 @@ int BattleManager::enemyAttack() {
          << roll << endl;
 
     // Natural 1 always misses
+
     if (roll == 1) {
 
         cout << "The enemy missed!\n";
@@ -221,6 +238,7 @@ int BattleManager::enemyAttack() {
         damage = enemy->getEnemyDamage();
 
         // Critical hit
+
         if (roll == 20) {
 
             damage *= 2;
@@ -228,11 +246,11 @@ int BattleManager::enemyAttack() {
         }
 
         // Reduce incoming damage when defending
+
         if (defending) {
 
             int originalDamage = damage;
 
-            // Round up when dividing odd damage values
             damage = damage / 2 + damage % 2;
 
             cout << "You blocked part of the attack!\n";
@@ -291,6 +309,11 @@ void BattleManager::runBattle() {
              << round << endl;
         cout << "====================================\n";
 
+        if (demoMode) {
+            cout << "          PRESENTATION DEMO\n";
+            cout << "====================================\n";
+        }
+
         cout << "\nPLAYER HP: "
              << player->getPlayerHealth() << endl;
 
@@ -299,6 +322,7 @@ void BattleManager::runBattle() {
              << enemy->getEnemyHealth() << endl;
 
         // Available combat actions
+
         cout << "\n----------- ACTIONS -----------\n";
         cout << "1. Attack\n";
         cout << "2. Defend\n";
@@ -308,6 +332,7 @@ void BattleManager::runBattle() {
         string choice = PlayerInput::readLine();
 
         // Allow uppercase and lowercase input
+
         for (char& c : choice) {
 
             c = static_cast<char>(
@@ -334,6 +359,7 @@ void BattleManager::runBattle() {
         }
 
         // Enemy turn
+
         if (battleActive) {
 
             enemyAttack();
@@ -356,6 +382,7 @@ void BattleManager::runBattle() {
     }
 
     // Battle finished
+
     clearBattleScreen();
 
     cout << "\n========== BATTLE ENDED ==========\n";

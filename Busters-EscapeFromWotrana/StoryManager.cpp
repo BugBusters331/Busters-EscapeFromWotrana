@@ -13,9 +13,39 @@ void StoryManager::startStory() {
     player.setPlayerHealth(100);
     player.setPlayerDamage(12);
     player.setPlayerArmor(15);
-    speed = first.speedChoice();
+    speed = demoMode ? 3 : first.speedChoice();
     
 	openingScene();
+    firstCrash();
+}
+
+void StoryManager::setDemoMode(bool enabled) {
+    demoMode = enabled;
+    BattleManager::setDemoMode(enabled);
+    if (enabled) speed = 3;
+}
+
+void StoryManager::startDemoStory() {
+    setDemoMode(true);
+    demoOpening();
+    cout << "\nPress ENTER to continue to the crash landing...\n";
+    PlayerInput::readLine();
+    demoCrashLanding();
+}
+
+void StoryManager::demoOpening() {
+    setDemoMode(true);
+    player.setPlayerName("Captain");
+    player.setPlayerHealth(100);
+    player.setPlayerDamage(12);
+    player.setPlayerArmor(15);
+    lyre = Enemy("Lyre", 100, 12, 15);
+    openingScene();
+}
+
+void StoryManager::demoCrashLanding() {
+    setDemoMode(true);
+    player.setPlayerHealth(100);
     firstCrash();
 }
 

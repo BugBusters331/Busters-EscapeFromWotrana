@@ -41,6 +41,8 @@ private:
 public:
     BattleManager();
 
+    static void setDemoMode(bool enabled);
+
     bool startBattle(Player& player, Enemy& enemy);
 
     bool isBattleActive();

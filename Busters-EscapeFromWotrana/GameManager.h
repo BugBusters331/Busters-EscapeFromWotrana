@@ -19,9 +19,25 @@ private:
     NPC npc;
 
     bool isRunning;
+    bool demoMode = false;
 
+    // Normal gameplay
     void handleEncounter();
     void gameOver();
+
+    // Presentation Demo Mode
+    void displayDemoMenu();
+    void startDemoMode();
+    void resetDemoPlayer();
+    void demoPause();
+
+    // Individual demo sections
+    void demoFullHighlights();
+    void demoOpeningStory();
+    void demoCrashLanding();
+    void demoExplorationCombat();
+    void demoShipRepairs();
+    void demoFinalEnding();
 
 public:
     GameManager();
