@@ -9,6 +9,7 @@ StoryManager::StoryManager(Player& player)
     : player(player), lyre("Lyre", 100, 12, 15) {}
 
 void StoryManager::startStory() {
+    lyre = Enemy("Lyre", 100, 12, 15);
     player.setPlayerName("Captain");
     player.setPlayerHealth(100);
     player.setPlayerDamage(12);
