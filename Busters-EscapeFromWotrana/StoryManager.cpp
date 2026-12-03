@@ -1,6 +1,7 @@
 #include "StoryManager.h"
 #include "PlayerInput.h"
 #include <iostream>
+#include <cctype>
 using namespace std;
 
 // Add this file to your C++ project.
@@ -514,6 +515,7 @@ void StoryManager::climbMinigame() {
                     choice1 = first.prompt(" ");
                     if (choice1 == "y") {
                         first.printSlow("You grab onto the branch. And it's good you did because otherwise you would've been very hurt.", speed);
+                        branch = 9;
                         choicePicked = true;
                     }
                     else if (choice1 == "n") {
@@ -670,32 +672,12 @@ string dialogue::prompt(string text) {
 }
 
 string dialogue::pars(string text) {
-    if (text == "y" || text == "yes" || text == "Y" || text == "YES") {
-        text = "y";
+    for (char& c : text) {
+        c = static_cast<char>(toupper(static_cast<unsigned char>(c)));
     }
-    if (text == "n" || text == "no" || text == "N" || text == "NO") {
-        text = "n";
-    }
-    if (text == "engine" || text == "ENGINE") {
-        text = "ENGINE";
-    }
-    if (text == "screw" || text == "screws" || text == "SCREW" || text == "SCREWS") {
-        text = "SCREWS";
-    }
-    if (text == "strap" || text == "straps" || text == "STRAP" || text == "STRAPS") {
-        text = "STRAPS";
-    }
-    if (text == "branch" || text == "BRANCH") {
-        text = "BRANCH";
-    }
-    if (text == "rock" || text == "ROCK") {
-        text = "ROCK";
-    }
-    if (text == "acorn" || text == "ACORN") {
-        text = "ACORN";
-    }
-    if (text == "drill" || text == "DRILL") {
-        text = "DRILL";
-    }
+    if (text == "Y" || text == "YES") return "y";
+    if (text == "N" || text == "NO") return "n";
+    if (text == "SCREW") return "SCREWS";
+    if (text == "STRAP") return "STRAPS";
     return text;
 }

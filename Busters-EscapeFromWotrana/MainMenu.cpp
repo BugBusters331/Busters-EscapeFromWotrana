@@ -1,4 +1,5 @@
 #include "MainMenu.h"
+#include "PlayerInput.h"
 #include <iostream>
 
 using namespace std;
@@ -19,9 +20,12 @@ void MainMenu::displayMenu()
 int MainMenu::getuserChoice()
 {
     cout << "Enter your choice: ";
-    cin >> userChoice;
-
-    return userChoice;
+    const string choice = PlayerInput::readLine();
+    cout << '\n';
+    if (choice.size() == 1 && choice[0] >= '1' && choice[0] <= '4') {
+        return choice[0] - '0';
+    }
+    return 0;
 }
 
 void MainMenu::displayUserManual()

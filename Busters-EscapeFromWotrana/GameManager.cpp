@@ -2,7 +2,6 @@
 #include "PlayerInput.h"
 #include <iostream>
 #include <string>
-#include <limits>
 #include <cctype>
 
 using namespace std;
@@ -116,23 +115,6 @@ void GameManager::startGame() {
         menu.displayMenu();
 
         int choice = menu.getuserChoice();
-
-        if (!cin) {
-
-            if (cin.eof()) {
-                stopGame();
-                return;
-            }
-
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-            cout << "Invalid choice. Enter 1, 2, 3, or 4.\n";
-
-            continue;
-        }
-
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
         if (choice == 1) {
             gameStarted = true;
@@ -473,16 +455,19 @@ void GameManager::stopGame() {
 
 // PRESENTATION DEMO
 void GameManager::displayDemoMenu() {
-    cout << "\n============== PRESENTATION DEMO ==============\n";
-    cout << "1. Full Highlight Playthrough\n";
-    cout << "2. Opening Story\n";
-    cout << "3. Crash Landing & Minigame\n";
-    cout << "4. Exploration & Combat\n";
-    cout << "5. Inventory & Ship Repairs\n";
-    cout << "6. Final Boss & Ending\n";
-    cout << "7. Return to Main Menu\n";
-    cout << "Fast dialogue | Manual combat | Controlled dice\n";
-    cout << "Select an option: ";
+    cout << "\n";
+    cout << "*----------------------------------------------*\n";
+    cout << "|**************PRESENTATION DEMO***************|\n";
+    cout << "|----------------------------------------------|\n";
+    cout << "|    1. Full Highlight Playthrough             |\n";
+    cout << "|    2. Opening Story                          |\n";
+    cout << "|    3. Crash Landing & Minigame               |\n";
+    cout << "|    4. Exploration & Combat                   |\n";
+    cout << "|    5. Inventory & Ship Repairs               |\n";
+    cout << "|    6. Final Boss & Ending                    |\n";
+    cout << "|    7. Return to Main Menu                    |\n";
+    cout << "*----------------------------------------------*\n";
+    cout << "\nSelect an option: ";
 }
 
 void GameManager::resetDemoPlayer() {
@@ -503,6 +488,7 @@ void GameManager::startDemoMode() {
     while (true) {
         displayDemoMenu();
         string choice = PlayerInput::readLine();
+        cout << "\n";
         if (choice == "7") break;
         if (choice != "1" && choice != "2" && choice != "3" &&
             choice != "4" && choice != "5" && choice != "6") {
