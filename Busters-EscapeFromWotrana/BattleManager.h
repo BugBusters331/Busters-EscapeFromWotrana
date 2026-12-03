@@ -36,11 +36,14 @@ private:
     Player* player;
     Enemy* enemy;
     bool battleActive;
+    bool playerDefending;
 
 public:
     BattleManager();
 
-    void startBattle(Player& player, Enemy& enemy);
+    static void setDemoMode(bool enabled);
+
+    bool startBattle(Player& player, Enemy& enemy);
 
     bool isBattleActive();
 
@@ -49,4 +52,6 @@ public:
     int rollD20();
     int playerAttack();
     int enemyAttack();
+
+    void playerDefend();
 };
